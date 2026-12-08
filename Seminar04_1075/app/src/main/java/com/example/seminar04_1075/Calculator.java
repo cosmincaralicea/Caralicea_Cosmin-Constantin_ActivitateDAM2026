@@ -3,7 +3,16 @@ package com.example.seminar04_1075;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
+
+@Entity(tableName = "calculatoare")
 public class Calculator implements Parcelable {
+
+    @PrimaryKey(autoGenerate = true)
+    private int id;
+
     private String model;
     private double pret;
     private String marca;
@@ -12,6 +21,10 @@ public class Calculator implements Parcelable {
     private String tipSistem;
     private boolean areGarantie;
 
+    public Calculator() {
+    }
+
+    @Ignore
     public Calculator(String model, double pret, String marca, float performanta, boolean esteNou, String tipSistem, boolean areGarantie) {
         this.model = model;
         this.pret = pret;
@@ -22,7 +35,9 @@ public class Calculator implements Parcelable {
         this.areGarantie = areGarantie;
     }
 
+    @Ignore
     protected Calculator(Parcel in) {
+        id = in.readInt();
         model = in.readString();
         pret = in.readDouble();
         marca = in.readString();
@@ -51,6 +66,7 @@ public class Calculator implements Parcelable {
 
     @Override
     public void writeToParcel(Parcel dest, int flags) {
+        dest.writeInt(id);
         dest.writeString(model);
         dest.writeDouble(pret);
         dest.writeString(marca);
@@ -59,6 +75,9 @@ public class Calculator implements Parcelable {
         dest.writeString(tipSistem);
         dest.writeByte((byte) (areGarantie ? 1 : 0));
     }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     public String getModel() { return model; }
     public void setModel(String model) { this.model = model; }

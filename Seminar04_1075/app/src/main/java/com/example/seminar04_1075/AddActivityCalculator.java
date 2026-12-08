@@ -2,6 +2,8 @@ package com.example.seminar04_1075;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -11,7 +13,11 @@ import android.widget.RatingBar;
 import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class AddActivityCalculator extends AppCompatActivity {
 
@@ -24,6 +30,10 @@ public class AddActivityCalculator extends AppCompatActivity {
     private Switch garantieSw;
     private RadioGroup tipRg;
     private Button salveazaBtn;
+
+    private Calculator calculatorDeEditat = null;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,23 +55,23 @@ public class AddActivityCalculator extends AppCompatActivity {
 
         Intent intent = getIntent();
         if (intent.hasExtra(EXTRA_CALCULATOR)) {
-            Calculator calc = intent.getParcelableExtra(EXTRA_CALCULATOR);
-            if (calc != null) {
-                modelEt.setText(calc.getModel());
-                pretEt.setText(String.valueOf(calc.getPret()));
+            calculatorDeEditat = intent.getParcelableExtra(EXTRA_CALCULATOR);
+            if (calculatorDeEditat != null) {
+                modelEt.setText(calculatorDeEditat.getModel());
+                pretEt.setText(String.valueOf(calculatorDeEditat.getPret()));
 
                 for (int i = 0; i < marci.length; i++) {
-                    if (marci[i].equals(calc.getMarca())) {
+                    if (marci[i].equals(calculatorDeEditat.getMarca())) {
                         marcaSp.setSelection(i);
                         break;
                     }
                 }
 
-                performantaRb.setRating(calc.getPerformanta());
-                esteNouCb.setChecked(calc.isEsteNou());
-                garantieSw.setChecked(calc.isAreGarantie());
+                performantaRb.setRating(calculatorDeEditat.getPerformanta());
+                esteNouCb.setChecked(calculatorDeEditat.isEsteNou());
+                garantieSw.setChecked(calculatorDeEditat.isAreGarantie());
 
-                if ("Desktop PC".equals(calc.getTipSistem())) {
+                if ("Desktop PC".equals(calculatorDeEditat.getTipSistem())) {
                     tipRg.check(R.id.desktop_rb);
                 } else {
                     tipRg.check(R.id.laptop_rb);
@@ -93,13 +103,33 @@ public class AddActivityCalculator extends AppCompatActivity {
         }
 
         Calculator calculator = new Calculator(model, pret, marca, performanta, esteNou, tipSistem, areGarantie);
+        if (calculatorDeEditat != null) {
+            calculator.setId(calculatorDeEditat.getId());
+        }
 
-        Intent intent = new Intent();
-        Bundle bundle = new Bundle();
-        bundle.putParcelable(EXTRA_CALCULATOR, calculator);
-        intent.putExtras(bundle);
+        executor.execute(() -> {
+            CalculatorDao dao = AppDatabase.getInstance(getApplicationContext()).calculatorDao();
+            if (calculatorDeEditat == null) {
 
-        setResult(RESULT_OK, intent);
-        finish();
+                dao.insert(calculator);
+            } else {
+
+                dao.update(calculator);
+            }
+
+            handler.post(() -> {
+                Toast.makeText(this,
+                        calculatorDeEditat == null ? "Salvat în baza de date!" : "Actualizat în baza de date!",
+                        Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent();
+                Bundle bundle = new Bundle();
+                bundle.putParcelable(EXTRA_CALCULATOR, calculator);
+                intent.putExtras(bundle);
+
+                setResult(RESULT_OK, intent);
+                finish();
+            });
+        });
     }
 }

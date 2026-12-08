@@ -19,10 +19,21 @@ public class MainActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                     Bundle bundle = result.getData().getExtras();
-
                     if (bundle != null) {
                         Calculator calculatorPrimit = bundle.getParcelable(AddActivityCalculator.EXTRA_CALCULATOR);
+                        if (calculatorPrimit != null) {
+                            tvRezultat.setText(calculatorPrimit.toString());
+                        }
+                    }
+                }
+            });
 
+    private final ActivityResultLauncher<Intent> adaugaCalculatorAILauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Bundle bundle = result.getData().getExtras();
+                    if (bundle != null) {
+                        Calculator calculatorPrimit = bundle.getParcelable(AddActivityCalculator.EXTRA_CALCULATOR);
                         if (calculatorPrimit != null) {
                             listaCalculatoare.add(calculatorPrimit);
                             tvRezultat.setText(calculatorPrimit.toString());
@@ -48,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnAI.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddCalculatorAIActivity.class);
-            adaugaCalculatorLauncher.launch(intent);
+            adaugaCalculatorAILauncher.launch(intent);
         });
 
         btnAfiseazaLista.setOnClickListener(v -> {
